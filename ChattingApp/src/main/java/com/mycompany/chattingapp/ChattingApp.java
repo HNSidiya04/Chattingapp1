@@ -85,41 +85,7 @@ public class ChattingApp {
         System.out.println("Registration successful!");
     }
 
-    // ================= LOGIN =================
-    public static void login(Scanner input) {
-        System.out.println("\n--- Login ---");
-        
-         System.out.print("Enter Username: ");
-        String loginUser = input.nextLine();
-        System.out.print("Enter Password: ");
-        String loginPass = input.nextLine();
-        loginUser(loginUser, loginPass);
-    }
-
-    // ================= METHODS =================
-    // Username: must contain "_" and be <= 5 characters
-    public static boolean checkUsername(String username) {
-        return username.contains("_") && username.length() <= 5;
-    }
-    // Password rules
-    public static boolean checkPassword(String password) {
-        boolean length = password.length() >= 8;
-        boolean capital = password.matches(".*[A-Z].*");
-        boolean number = password.matches(".*[0-9].*");
-        boolean special = password.matches(".*[^a-zA-Z0-9].*");
-        return length && capital && number && special;
-    }
-    // SA Phone: +27 followed by 9 digits
-    public static boolean checkCellPhoneNumber(String phone) {
-        return phone.matches("^\\+27\\d{9}$");
-    }
-    // Login validation
-    public static void loginUser(String username, String password) {
-        if (username.equals(username) && password.equals(password)) {
-            System.out.println("Welcome " + firstName + ", " + lastName + " it is great to see you again.");
-        } else {
-            System.out.println("Username or password incorrect, please try again.");
-        }
+    
     }
 }
     
