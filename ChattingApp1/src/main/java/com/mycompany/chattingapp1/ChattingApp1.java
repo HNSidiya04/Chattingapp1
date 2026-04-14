@@ -12,7 +12,7 @@ import java.util.Scanner;
 public class ChattingApp1 {
 
     // Stores the registered user between register() and login()
-    static login registeredUser = null;
+    static Login registeredUser = null;
 
     public static void main(String[] args) {
 
@@ -68,7 +68,7 @@ public class ChattingApp1 {
         String phone = input.nextLine();
 
         // Build a Login object to use its validation methods
-        login user = new login(firstName, lastName, username, password, phone);
+        Login user = new Login(firstName, lastName, username, password, phone);
 
         // Username feedback
         if (user.checkUserName()) {
