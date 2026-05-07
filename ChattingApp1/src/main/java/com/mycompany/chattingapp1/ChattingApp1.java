@@ -4,18 +4,14 @@
 
 package com.mycompany.chattingapp1;
 
-/**
- *
- * @author Student
- */
 import java.util.Scanner;
+
 public class ChattingApp1 {
 
-    // Stores the registered user between register() and login()
     static LoginTest registeredUser = null;
+    static boolean loggedIn = false;
 
     public static void main(String[] args) {
-
         Scanner input = new Scanner(System.in);
         int choice;
 
@@ -26,14 +22,16 @@ public class ChattingApp1 {
             System.out.println("3. Exit");
             System.out.print("Choose an option: ");
             choice = input.nextInt();
-            input.nextLine(); // clear buffer
+            input.nextLine();
 
             switch (choice) {
                 case 1:
                     register(input);
                     break;
                 case 2:
-                    login(input);
+                    if (login(input)) {
+                        ChattingApp1Menu(input);
+                    }
                     break;
                 case 3:
                     System.out.println("Goodbye!");
@@ -42,12 +40,10 @@ public class ChattingApp1 {
                     System.out.println("Invalid option!");
             }
 
-        } while (choice != 3); // Exit only on option 3
+        } while (choice != 3);
 
         input.close();
     }
-
-    // ── Register ────────────────────────────────────────────────────────────────
 
     public static void register(Scanner input) {
         System.out.println("\n--- Registration ---");
@@ -67,10 +63,8 @@ public class ChattingApp1 {
         System.out.print("Enter SA Cell Phone (+27...): ");
         String phone = input.nextLine();
 
-        // Build a Login object to use its validation methods
         LoginTest user = new LoginTest(firstName, lastName, username, password, phone);
 
-        // Username feedback
         if (user.checkUserName()) {
             System.out.println("Username successfully captured.");
         } else {
@@ -78,7 +72,6 @@ public class ChattingApp1 {
                     + "contains an underscore and is no more than five characters in length.");
         }
 
-        // Password feedback
         if (user.checkPasswordComplexity()) {
             System.out.println("Password successfully captured.");
         } else {
@@ -86,30 +79,25 @@ public class ChattingApp1 {
                     + "contains at least eight characters, a capital letter, a number, and a special character.");
         }
 
-        // Cell phone feedback
         if (user.checkCellPhoneNumber()) {
             System.out.println("Cell phone number successfully added.");
         } else {
             System.out.println("Cell phone number incorrectly formatted or does not contain international code.");
         }
 
-        // Registration result via registerUser()
         System.out.println(user.registerUser());
 
-        // Only store user if all fields are valid
         if (user.checkUserName() && user.checkPasswordComplexity() && user.checkCellPhoneNumber()) {
             registeredUser = user;
         }
     }
 
-    // ── Login ────────────────────────────────────────────────────────────────────
-
-    public static void login(Scanner input) {
+    public static boolean login(Scanner input) {
         System.out.println("\n--- Login ---");
 
         if (registeredUser == null) {
             System.out.println("No registered user found. Please register first.");
-            return;
+            return false;
         }
 
         System.out.print("Enter Username: ");
@@ -118,7 +106,99 @@ public class ChattingApp1 {
         System.out.print("Enter Password: ");
         String loginPass = input.nextLine();
 
-        System.out.println(registeredUser.returnLoginStatus(loginUser, loginPass));
+        String status = registeredUser.returnLoginStatus(loginUser, loginPass);
+        System.out.println(status);
+
+        loggedIn = registeredUser.loginUser(loginUser, loginPass);
+        return loggedIn;
+    }
+
+    public static void ChattingApp1Menu(Scanner input) {
+        System.out.println("\nWelcome to ChattingApp, "
+                + registeredUser.getFirstName() + " " + registeredUser.getLastName() + ".");
+
+        // FIX: wrapped parseInt in try-catch to prevent crash on bad input
+        int numMessages = 0;
+        while (numMessages <= 0) {
+            System.out.print("How many messages do you wish to send? ");
+            try {
+                numMessages = Integer.parseInt(input.nextLine().trim());
+                if (numMessages <= 0) System.out.println("Please enter a positive number.");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+            }
+        }
+
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\n1) Send Messages");
+            System.out.println("2) Show recently sent messages");
+            System.out.println("3) Quit");
+            System.out.print("Choose an option: ");
+            String choice = input.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    sendMessages(input, numMessages);
+                    break;
+                case "2":
+                    System.out.println(Message.printMessages());
+                    break;
+                case "3":
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+
+        System.out.println("\n--- All Sent Messages ---");
+        System.out.println(Message.printMessages());
+        // FIX: updated method name — was returnTotalMessagess() (double s)
+        System.out.println("Total messages sent: " + Message.returnTotalMessages());
+    }
+
+    private static void sendMessages(Scanner input, int numMessages) {
+        int sent = 0;
+
+        while (sent < numMessages) {
+            System.out.print("Enter recipient number (with international code, e.g. +27...): ");
+            String recipient = input.nextLine().trim();
+
+            System.out.print("Enter message (max 250 characters): ");
+            String messageText = input.nextLine().trim();
+
+            if (messageText.length() > 250) {
+                int excess = messageText.length() - 250;
+                System.out.println("Message exceeds 250 characters by " + excess + "; please reduce the size.");
+                continue;
+            }
+
+            Message msg = new Message(recipient, messageText);
+
+            String recipientCheck = msg.checkRecipientCell();
+            System.out.println(recipientCheck);
+            if (!recipientCheck.contains("successfully")) continue;
+
+            System.out.println("Message Hash: " + msg.getMessageHash());
+
+            System.out.println("\n1) Send Message\n2) Disregard Message\n3) Store Message");
+            System.out.print("Choose: ");
+
+            // FIX: wrapped parseInt in try-catch
+            int action = 0;
+            try {
+                action = Integer.parseInt(input.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input.");
+                continue;
+            }
+
+            System.out.println(msg.SentMessage(action));
+
+            // FIX: increment sent for both Send (1) and Store (3) so loop can terminate
+            if (action == 1 || action == 3) sent++;
+        }
     }
 }
-
